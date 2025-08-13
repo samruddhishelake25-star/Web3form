@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottie Animation Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-group label {
+            font-weight: 600;
+            min-width: 80px;
+        }
+
+        .control-group input, .control-group select {
+            padding: 0.5rem;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .control-group button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .control-group button:hover {
+            transform: translateY(-2px);
+        }
+
+        .animation-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            margin: 0 2rem 2rem 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lottie-player {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .animation-info {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .animation-info h3 {
+            margin-bottom: 0.5rem;
+            color: #ffd700;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin-top: 2rem;
+        }
+
+        /* Registration Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-header h2 {
+            color: white;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-header p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: white;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 15px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            margin-top: 1rem;
+        }
+
+        .success-message h3 {
+            color: #4caf50;
+            margin-bottom: 1rem;
+        }
+
+        .success-message p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-group {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .animation-container {
+                margin: 0 1rem 1rem 1rem;
+            }
+
+            .modal-content {
+                margin: 10% auto;
+                padding: 1.5rem;
+                width: 95%;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 Lottie Animation Gallery</h1>
+        <p>Experience beautiful animations with interactive controls</p>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>Animation:</label>
+            <select id="animationSelect">
+                <option value="https://lottie.host/bb2c8c3c-b10d-41ee-99b6-e89e6ba15f61/vnAHH5lT8d.lottie">Floating Elements</option>
+                <option value="https://lottie.host/embed/5f5b7e9b-8b1a-4b1a-8b1a-4b1a8b1a4b1a">Loading Spinner</option>
+                <option value="https://lottie.host/embed/7f7d8f0c-9c2b-5c2b-9c2b-5c2b9c2b5c2b">Success Check</option>
+                <option value="https://lottie.host/embed/9f9e1d3e-0d4c-6d4c-0d4c-6d4c0d4c6d4c">Data Visualization</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Speed:</label>
+            <input type="range" id="speedControl" min="0.1" max="3" step="0.1" value="1">
+            <span id="speedValue">1x</span>
+        </div>
+
+        <div class="control-group">
+            <label>Size:</label>
+            <input type="range" id="sizeControl" min="200" max="600" step="50" value="400">
+            <span id="sizeValue">400px</span>
+        </div>
+
+        <div class="control-group">
+            <button id="playPauseBtn">⏸️ Pause</button>
+        </div>
+
+        <div class="control-group">
+            <button id="loopBtn">🔄 Loop: ON</button>
+        </div>
+
+        <div class="control-group">
+            <button id="registerBtn" style="background: linear-gradient(45deg, #4caf50, #45a049);">📝 Registration</button>
+        </div>
+    </div>
+
+    <div class="animation-container">
+        <dotlottie-wc
+            id="lottiePlayer"
+            src="https://lottie.host/bb2c8c3c-b10d-41ee-99b6-e89e6ba15f61/vnAHH5lT8d.lottie"
+            style="width: 400px; height: 400px"
+            speed="1"
+            autoplay
+            loop>
+        </dotlottie-wc>
+    </div>
+
+    <div class="animation-info">
+        <h3>🎨 Current Animation: Floating Elements</h3>
+        <p>A beautiful floating animation with smooth transitions and elegant movements</p>
+    </div>
+
+    <div class="footer">
+        <p>Powered by LottieFiles • Interactive Animation Controls • Responsive Design</p>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            
+            <div class="modal-header">
+                <h2>📝 User Registration</h2>
+                <p>Join our community and get access to exclusive content</p>
+            </div>
+
+            <form id="registrationForm" action="https://api.web3forms.com/submit" method="POST">
+                <input type="hidden" name="access_key" value="1cdcfe8f-3d43-40bb-bd4e-eb762c127bfd">
+                <input type="hidden" name="subject" value="New Registration from Lottie Animation Page">
+                <input type="hidden" name="from_name" value="Lottie Animation Registration">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name *</label>
+                        <input type="text" id="firstName" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name *</label>
+                        <input type="text" id="lastName" name="lastName" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone">
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <select id="age" name="age">
+                        <option value="">Select Age Range</option>
+                        <option value="18-25">18-25</option>
+                        <option value="26-35">26-35</option>
+                        <option value="36-45">36-45</option>
+                        <option value="46-55">46-55</option>
+                        <option value="56+">56+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="interests">Interests</label>
+                    <textarea id="interests" name="interests" rows="3" placeholder="Tell us about your interests..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="newsletter">
+                        <input type="checkbox" id="newsletter" name="newsletter" style="width: auto; margin-right: 0.5rem;">
+                        Subscribe to our newsletter
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn">🚀 Register Now</button>
+            </form>
+
+            <div id="successMessage" class="success-message">
+                <h3>✅ Registration Successful!</h3>
+                <p>Thank you for registering. Welcome to our community!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+    
+    <script>
+        // Wait for the component to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            const player = document.getElementById('lottiePlayer');
+            const animationSelect = document.getElementById('animationSelect');
+            const speedControl = document.getElementById('speedControl');
+            const speedValue = document.getElementById('speedValue');
+            const sizeControl = document.getElementById('sizeControl');
+            const sizeValue = document.getElementById('sizeValue');
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const loopBtn = document.getElementById('loopBtn');
+            const animationInfo = document.querySelector('.animation-info h3');
+            const animationDesc = document.querySelector('.animation-info p');
+
+            // Registration modal elements
+            const registerBtn = document.getElementById('registerBtn');
+            const registrationModal = document.getElementById('registrationModal');
+            const closeModal = document.getElementById('closeModal');
+            const registrationForm = document.getElementById('registrationForm');
+            const successMessage = document.getElementById('successMessage');
+
+            // Animation descriptions
+            const animations = {
+                'https://lottie.host/bb2c8c3c-b10d-41ee-99b6-e89e6ba15f61/vnAHH5lT8d.lottie': {
+                    name: 'Floating Elements',
+                    desc: 'A beautiful floating animation with smooth transitions and elegant movements'
+                },
+                'https://lottie.host/embed/5f5b7e9b-8b1a-4b1a-8b1a-4b1a8b1a4b1a': {
+                    name: 'Loading Spinner',
+                    desc: 'A modern loading animation with smooth rotation and progress indicators'
+                },
+                'https://lottie.host/embed/7f7d8f0c-9c2b-5c2b-9c2b-5c2b9c2b5c2b': {
+                    name: 'Success Check',
+                    desc: 'A satisfying success animation with checkmark and celebration effects'
+                },
+                'https://lottie.host/embed/9f9e1d3e-0d4c-6d4c-0d4c-6d4c0d4c6d4c': {
+                    name: 'Data Visualization',
+                    desc: 'An engaging data visualization with animated charts and graphs'
+                }
+            };
+
+            // Speed control
+            speedControl.addEventListener('input', function() {
+                const speed = this.value;
+                speedValue.textContent = speed + 'x';
+                player.speed = parseFloat(speed);
+            });
+
+            // Size control
+            sizeControl.addEventListener('input', function() {
+                const size = this.value;
+                sizeValue.textContent = size + 'px';
+                player.style.width = size + 'px';
+                player.style.height = size + 'px';
+            });
+
+            // Animation selection
+            animationSelect.addEventListener('change', function() {
+                const selectedUrl = this.value;
+                const animation = animations[selectedUrl];
+                
+                if (animation) {
+                    player.src = selectedUrl;
+                    animationInfo.textContent = `🎨 Current Animation: ${animation.name}`;
+                    animationDesc.textContent = animation.desc;
+                }
+            });
+
+            // Play/Pause control
+            let isPlaying = true;
+            playPauseBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    player.pause();
+                    this.textContent = '▶️ Play';
+                    isPlaying = false;
+                } else {
+                    player.play();
+                    this.textContent = '⏸️ Pause';
+                    isPlaying = true;
+                }
+            });
+
+            // Loop control
+            let isLooping = true;
+            loopBtn.addEventListener('click', function() {
+                if (isLooping) {
+                    player.loop = false;
+                    this.textContent = '🔄 Loop: OFF';
+                    isLooping = false;
+                } else {
+                    player.loop = true;
+                    this.textContent = '🔄 Loop: ON';
+                    isLooping = true;
+                }
+            });
+
+            // Add some interactive effects
+            player.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+                this.style.transition = 'transform 0.3s ease';
+            });
+
+            player.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case ' ':
+                        e.preventDefault();
+                        playPauseBtn.click();
+                        break;
+                    case 'l':
+                        loopBtn.click();
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        speedControl.value = Math.min(3, parseFloat(speedControl.value) + 0.1);
+                        speedControl.dispatchEvent(new Event('input'));
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        speedControl.value = Math.max(0.1, parseFloat(speedControl.value) - 0.1);
+                        speedControl.dispatchEvent(new Event('input'));
+                        break;
+                }
+            });
+
+            // Add loading animation
+            player.addEventListener('load', function() {
+                this.style.opacity = '0';
+                this.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    this.style.transition = 'all 0.5s ease';
+                    this.style.opacity = '1';
+                    this.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            // Registration Modal Functions
+            function openModal() {
+                registrationModal.style.display = 'block';
+            }
+
+            function closeModalFunc() {
+                registrationModal.style.display = 'none';
+            }
+
+            registerBtn.addEventListener('click', openModal);
+            closeModal.addEventListener('click', closeModalFunc);
+
+            window.addEventListener('click', function(event) {
+                if (event.target == registrationModal) {
+                    closeModalFunc();
+                }
+            });
+
+            registrationForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                // Show loading state
+                const submitBtn = registrationForm.querySelector('.submit-btn');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = '⏳ Sending...';
+                submitBtn.disabled = true;
+                
+                // Submit form to Web3Forms
+                fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    body: new FormData(registrationForm)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        successMessage.style.display = 'block';
+                        registrationForm.reset();
+                        
+                        // Close modal after 2 seconds
+                        setTimeout(() => {
+                            closeModalFunc();
+                            successMessage.style.display = 'none';
+                        }, 2000);
+                    } else {
+                        throw new Error('Form submission failed');
+                    }
+                })
+                .catch(error => {
+                    // Show error message
+                    alert('❌ Registration failed. Please try again later.');
+                    console.error('Form submission error:', error);
+                })
+                .finally(() => {
+                    // Reset button state
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
